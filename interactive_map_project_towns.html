@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    
+    <style>
+        .rwgps-town-label {
+            background: white;
+            border: 1px solid #333;
+            border-radius: 3px;
+            padding: 2px 7px;
+            font-family: serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: #222;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+            white-space: nowrap;
+        }
+        .rwgps-town-label::before { display: none; }
+    </style>
+    
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_6ca6d441e2ef2b41952d8c596c7e4144 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+    <div id="rwgps-header" style="position: fixed;
+                top: 12px; left: 12px; z-index: 9999;
+                background: white; border: 1px solid #888;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+                font-family: serif; max-width: 300px;">
+      <div style="padding: 6px 10px; cursor: pointer; font-size: 12px;
+                  font-weight: bold; color: #333; user-select: none;"
+           onclick="var d=document.getElementById('rwgps-header-body');
+                    d.style.display = (d.style.display=='none' ? 'block' : 'none');">
+        &#9432; About this map (click to toggle)
+      </div>
+      <div id="rwgps-header-body" style="display: none;
+                                          padding: 4px 10px 10px 10px;
+                                          font-size: 11px; color: #444;
+                                          border-top: 1px solid #ccc;">
+        Switch the <b>basemap</b> (top-right) between Terrain, Street, and Satellite
+        to see local topography (Corryong at the foot of the Australian Alps;
+        Yarram south of the Strzelecki Ranges; the Mallee/Wimmera plains around
+        Robinvale, Ouyen, and Hopetoun). Click a town for sample-period details.
+      </div>
+    </div>
+    
+    
+            <div class="folium-map" id="map_6ca6d441e2ef2b41952d8c596c7e4144" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_6ca6d441e2ef2b41952d8c596c7e4144 = L.map(
+                "map_6ca6d441e2ef2b41952d8c596c7e4144",
+                {
+                    center: [-36.07116666666667, 144.23116666666667],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 6,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+            L.control.scale().addTo(map_6ca6d441e2ef2b41952d8c596c7e4144);
+
+            
+
+        
+    
+            var tile_layer_1a80d0248d7326c9657ee066ba36aeed = L.tileLayer(
+                "https://tile.opentopomap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 17,
+  "maxNativeZoom": 17,
+  "noWrap": false,
+  "attribution": "Map: \u00a9 OpenTopoMap (CC-BY-SA) | Data: \u00a9 OpenStreetMap contributors (ODbL)",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_1a80d0248d7326c9657ee066ba36aeed.addTo(map_6ca6d441e2ef2b41952d8c596c7e4144);
+        
+    
+            var tile_layer_131094f8da1b6914d988cd40bb02e94a = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_131094f8da1b6914d988cd40bb02e94a.addTo(map_6ca6d441e2ef2b41952d8c596c7e4144);
+        
+    
+            var tile_layer_3e5e7ecf13e32058a41b0f069f9fa329 = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Imagery: Esri / Maxar / Earthstar Geographics",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_3e5e7ecf13e32058a41b0f069f9fa329.addTo(map_6ca6d441e2ef2b41952d8c596c7e4144);
+        
+    
+            var feature_group_0ee2975f29e4954bb823a24478b188ed = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_e187876c7f79b5989e3f2fafd198ae0a = L.circleMarker(
+                [-36.275, 143.35],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f3a8a", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9, "stroke": true, "weight": 2.0}
+            ).addTo(feature_group_0ee2975f29e4954bb823a24478b188ed);
+        
+    
+        var popup_7ae826e27f773b340fb729182399aae9 = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_67144ef914089390ea04be1593b0830c = $(`<div id="html_67144ef914089390ea04be1593b0830c" style="width: 100.0%; height: 100.0%;">         <div style="font-family: serif; font-size: 12px; max-width: 260px;">             <div style="font-weight: bold; font-size: 14px; margin-bottom: 4px;">Charlton</div>             <div>Latitude: 36.275&deg;S<br>Longitude: 143.350&deg;E</div>             <div style="margin-top: 6px;"><b>Years in sample:</b> 2015--present</div>             <div style="margin-top: 4px;">Active throughout the sample period</div>             <div style="margin-top: 8px; color: #555; font-style: italic;">               50 km radius shows the program's stated eligibility criterion               (host town must lack a female GP within 50 km).             </div>         </div>         </div>`)[0];
+                popup_7ae826e27f773b340fb729182399aae9.setContent(html_67144ef914089390ea04be1593b0830c);
+            
+        
+
+        circle_marker_e187876c7f79b5989e3f2fafd198ae0a.bindPopup(popup_7ae826e27f773b340fb729182399aae9)
+        ;
+
+        
+    
+    
+            circle_marker_e187876c7f79b5989e3f2fafd198ae0a.bindTooltip(
+                `<div>
+                     Charlton
+                 </div>`,
+                {
+  "permanent": true,
+  "direction": "right",
+  "offset": [10, 0],
+  "className": "rwgps-town-label",
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ff1e1de3a83d02f6fe1fa892f0955438 = L.circleMarker(
+                [-34.585, 142.77],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f3a8a", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9, "stroke": true, "weight": 2.0}
+            ).addTo(feature_group_0ee2975f29e4954bb823a24478b188ed);
+        
+    
+        var popup_7a1aecbcf8d3fe47bf52a59bd08418d2 = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_dc2aaf97ef514cf60fe72c40090b94bc = $(`<div id="html_dc2aaf97ef514cf60fe72c40090b94bc" style="width: 100.0%; height: 100.0%;">         <div style="font-family: serif; font-size: 12px; max-width: 260px;">             <div style="font-weight: bold; font-size: 14px; margin-bottom: 4px;">Robinvale</div>             <div>Latitude: 34.585&deg;S<br>Longitude: 142.770&deg;E</div>             <div style="margin-top: 6px;"><b>Years in sample:</b> 2015--present</div>             <div style="margin-top: 4px;">Active throughout the sample period</div>             <div style="margin-top: 8px; color: #555; font-style: italic;">               50 km radius shows the program's stated eligibility criterion               (host town must lack a female GP within 50 km).             </div>         </div>         </div>`)[0];
+                popup_7a1aecbcf8d3fe47bf52a59bd08418d2.setContent(html_dc2aaf97ef514cf60fe72c40090b94bc);
+            
+        
+
+        circle_marker_ff1e1de3a83d02f6fe1fa892f0955438.bindPopup(popup_7a1aecbcf8d3fe47bf52a59bd08418d2)
+        ;
+
+        
+    
+    
+            circle_marker_ff1e1de3a83d02f6fe1fa892f0955438.bindTooltip(
+                `<div>
+                     Robinvale
+                 </div>`,
+                {
+  "permanent": true,
+  "direction": "right",
+  "offset": [10, 0],
+  "className": "rwgps-town-label",
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_207b89ac2d6a47341c808c66afbbb223 = L.circleMarker(
+                [-35.733, 142.367],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f3a8a", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9, "stroke": true, "weight": 2.0}
+            ).addTo(feature_group_0ee2975f29e4954bb823a24478b188ed);
+        
+    
+        var popup_f3e6c78374f0c6612dc83e69c778c2e0 = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_d49e9ee1f4564a7c8e5819edb2a8e7cb = $(`<div id="html_d49e9ee1f4564a7c8e5819edb2a8e7cb" style="width: 100.0%; height: 100.0%;">         <div style="font-family: serif; font-size: 12px; max-width: 260px;">             <div style="font-weight: bold; font-size: 14px; margin-bottom: 4px;">Hopetoun</div>             <div>Latitude: 35.733&deg;S<br>Longitude: 142.367&deg;E</div>             <div style="margin-top: 6px;"><b>Years in sample:</b> 2015--present</div>             <div style="margin-top: 4px;">Active throughout the sample period</div>             <div style="margin-top: 8px; color: #555; font-style: italic;">               50 km radius shows the program's stated eligibility criterion               (host town must lack a female GP within 50 km).             </div>         </div>         </div>`)[0];
+                popup_f3e6c78374f0c6612dc83e69c778c2e0.setContent(html_d49e9ee1f4564a7c8e5819edb2a8e7cb);
+            
+        
+
+        circle_marker_207b89ac2d6a47341c808c66afbbb223.bindPopup(popup_f3e6c78374f0c6612dc83e69c778c2e0)
+        ;
+
+        
+    
+    
+            circle_marker_207b89ac2d6a47341c808c66afbbb223.bindTooltip(
+                `<div>
+                     Hopetoun
+                 </div>`,
+                {
+  "permanent": true,
+  "direction": "right",
+  "offset": [10, 0],
+  "className": "rwgps-town-label",
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_0ee2975f29e4954bb823a24478b188ed.addTo(map_6ca6d441e2ef2b41952d8c596c7e4144);
+        
+    
+            var feature_group_a7101f537927d96217190a46a62ef88f = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_1d6e06ff3a47a361ea95ec23250b84e1 = L.circleMarker(
+                [-38.567, 146.683],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#166534", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9, "stroke": true, "weight": 2.0}
+            ).addTo(feature_group_a7101f537927d96217190a46a62ef88f);
+        
+    
+        var popup_be30c24b39c534410e085cc79fdf90d2 = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_45d331d2f08f03b5632dc07ede4ca679 = $(`<div id="html_45d331d2f08f03b5632dc07ede4ca679" style="width: 100.0%; height: 100.0%;">         <div style="font-family: serif; font-size: 12px; max-width: 260px;">             <div style="font-weight: bold; font-size: 14px; margin-bottom: 4px;">Yarram</div>             <div>Latitude: 38.567&deg;S<br>Longitude: 146.683&deg;E</div>             <div style="margin-top: 6px;"><b>Years in sample:</b> since 2015</div>             <div style="margin-top: 4px;">Later entrant; treated town in the difference-in-differences design</div>             <div style="margin-top: 8px; color: #555; font-style: italic;">               50 km radius shows the program's stated eligibility criterion               (host town must lack a female GP within 50 km).             </div>         </div>         </div>`)[0];
+                popup_be30c24b39c534410e085cc79fdf90d2.setContent(html_45d331d2f08f03b5632dc07ede4ca679);
+            
+        
+
+        circle_marker_1d6e06ff3a47a361ea95ec23250b84e1.bindPopup(popup_be30c24b39c534410e085cc79fdf90d2)
+        ;
+
+        
+    
+    
+            circle_marker_1d6e06ff3a47a361ea95ec23250b84e1.bindTooltip(
+                `<div>
+                     Yarram
+                 </div>`,
+                {
+  "permanent": true,
+  "direction": "right",
+  "offset": [10, 0],
+  "className": "rwgps-town-label",
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_81ac78f7c4f0abdb49efa58a0b8d24c7 = L.circleMarker(
+                [-35.067, 142.317],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#166534", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9, "stroke": true, "weight": 2.0}
+            ).addTo(feature_group_a7101f537927d96217190a46a62ef88f);
+        
+    
+        var popup_e56fdcacc9f312a5b0afe6e094db983d = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_1ee1bf2beb5626fbfd9867d89a45991e = $(`<div id="html_1ee1bf2beb5626fbfd9867d89a45991e" style="width: 100.0%; height: 100.0%;">         <div style="font-family: serif; font-size: 12px; max-width: 260px;">             <div style="font-weight: bold; font-size: 14px; margin-bottom: 4px;">Ouyen</div>             <div>Latitude: 35.067&deg;S<br>Longitude: 142.317&deg;E</div>             <div style="margin-top: 6px;"><b>Years in sample:</b> since 2015</div>             <div style="margin-top: 4px;">Later entrant</div>             <div style="margin-top: 8px; color: #555; font-style: italic;">               50 km radius shows the program's stated eligibility criterion               (host town must lack a female GP within 50 km).             </div>         </div>         </div>`)[0];
+                popup_e56fdcacc9f312a5b0afe6e094db983d.setContent(html_1ee1bf2beb5626fbfd9867d89a45991e);
+            
+        
+
+        circle_marker_81ac78f7c4f0abdb49efa58a0b8d24c7.bindPopup(popup_e56fdcacc9f312a5b0afe6e094db983d)
+        ;
+
+        
+    
+    
+            circle_marker_81ac78f7c4f0abdb49efa58a0b8d24c7.bindTooltip(
+                `<div>
+                     Ouyen
+                 </div>`,
+                {
+  "permanent": true,
+  "direction": "right",
+  "offset": [10, 0],
+  "className": "rwgps-town-label",
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_a7101f537927d96217190a46a62ef88f.addTo(map_6ca6d441e2ef2b41952d8c596c7e4144);
+        
+    
+            var feature_group_f701a05dee5b02db66879b840bff0ac0 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_1f0361d2637a00d5e2d70534cd8956b7 = L.circleMarker(
+                [-36.2, 147.9],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#9b1c1c", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9, "stroke": true, "weight": 2.0}
+            ).addTo(feature_group_f701a05dee5b02db66879b840bff0ac0);
+        
+    
+        var popup_fbf0e59e769bdfcc2689de4f2d31aaed = L.popup({
+  "maxWidth": 320,
+});
+
+        
+            
+                var html_e71204fcfe6150f9ed5ce46adab37647 = $(`<div id="html_e71204fcfe6150f9ed5ce46adab37647" style="width: 100.0%; height: 100.0%;">         <div style="font-family: serif; font-size: 12px; max-width: 260px;">             <div style="font-weight: bold; font-size: 14px; margin-bottom: 4px;">Corryong</div>             <div>Latitude: 36.200&deg;S<br>Longitude: 147.900&deg;E</div>             <div style="margin-top: 6px;"><b>Years in sample:</b> 2015--2018</div>             <div style="margin-top: 4px;">Exited in 2018; sample window covers entry and exit</div>             <div style="margin-top: 8px; color: #555; font-style: italic;">               50 km radius shows the program's stated eligibility criterion               (host town must lack a female GP within 50 km).             </div>         </div>         </div>`)[0];
+                popup_fbf0e59e769bdfcc2689de4f2d31aaed.setContent(html_e71204fcfe6150f9ed5ce46adab37647);
+            
+        
+
+        circle_marker_1f0361d2637a00d5e2d70534cd8956b7.bindPopup(popup_fbf0e59e769bdfcc2689de4f2d31aaed)
+        ;
+
+        
+    
+    
+            circle_marker_1f0361d2637a00d5e2d70534cd8956b7.bindTooltip(
+                `<div>
+                     Corryong
+                 </div>`,
+                {
+  "permanent": true,
+  "direction": "right",
+  "offset": [10, 0],
+  "className": "rwgps-town-label",
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_f701a05dee5b02db66879b840bff0ac0.addTo(map_6ca6d441e2ef2b41952d8c596c7e4144);
+        
+    
+            var feature_group_2a73016e997082252982c75ce9481df2 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_fe6ab4037699c2af24070d7f064ac991 = L.circle(
+                [-36.275, 143.35],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f3a8a", "fillOpacity": 0.1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.7, "radius": 50000, "stroke": true, "weight": 1.2}
+            ).addTo(feature_group_2a73016e997082252982c75ce9481df2);
+        
+    
+            var circle_a4850382202326f3e3382581fb208233 = L.circle(
+                [-34.585, 142.77],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f3a8a", "fillOpacity": 0.1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.7, "radius": 50000, "stroke": true, "weight": 1.2}
+            ).addTo(feature_group_2a73016e997082252982c75ce9481df2);
+        
+    
+            var circle_a4e61b4987ed9594f07a425d94461cde = L.circle(
+                [-35.733, 142.367],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f3a8a", "fillOpacity": 0.1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.7, "radius": 50000, "stroke": true, "weight": 1.2}
+            ).addTo(feature_group_2a73016e997082252982c75ce9481df2);
+        
+    
+            var circle_1c88c44c5cd42b7d86fbc63603abf440 = L.circle(
+                [-36.2, 147.9],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#9b1c1c", "fillOpacity": 0.1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.7, "radius": 50000, "stroke": true, "weight": 1.2}
+            ).addTo(feature_group_2a73016e997082252982c75ce9481df2);
+        
+    
+            var circle_a7512f1ee23e37e96ecb4c1040f03d38 = L.circle(
+                [-38.567, 146.683],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#166534", "fillOpacity": 0.1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.7, "radius": 50000, "stroke": true, "weight": 1.2}
+            ).addTo(feature_group_2a73016e997082252982c75ce9481df2);
+        
+    
+            var circle_ae128b795509c5d9f9065e708f895a26 = L.circle(
+                [-35.067, 142.317],
+                {"bubblingMouseEvents": true, "color": "#222222", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#166534", "fillOpacity": 0.1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 0.7, "radius": 50000, "stroke": true, "weight": 1.2}
+            ).addTo(feature_group_2a73016e997082252982c75ce9481df2);
+        
+    
+            feature_group_2a73016e997082252982c75ce9481df2.addTo(map_6ca6d441e2ef2b41952d8c596c7e4144);
+        
+    
+            var feature_group_154dca1810b9663af523c92d3083e131 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_57e53d9dc6805f927b5b546f8c37ae10 = L.circleMarker(
+                [-37.814, 144.963],
+                {"bubblingMouseEvents": true, "color": "#666666", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#666666", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(feature_group_154dca1810b9663af523c92d3083e131);
+        
+    
+            circle_marker_57e53d9dc6805f927b5b546f8c37ae10.bindTooltip(
+                `<div>
+                     Melbourne
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_06459c3c7b822325885a1f6fc928f8b4 = L.circleMarker(
+                [-34.187, 142.158],
+                {"bubblingMouseEvents": true, "color": "#666666", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#666666", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(feature_group_154dca1810b9663af523c92d3083e131);
+        
+    
+            circle_marker_06459c3c7b822325885a1f6fc928f8b4.bindTooltip(
+                `<div>
+                     Mildura
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_5e3e567208ca2b3442ce8fe62a98802d = L.circleMarker(
+                [-36.76, 144.281],
+                {"bubblingMouseEvents": true, "color": "#666666", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#666666", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(feature_group_154dca1810b9663af523c92d3083e131);
+        
+    
+            circle_marker_5e3e567208ca2b3442ce8fe62a98802d.bindTooltip(
+                `<div>
+                     Bendigo
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_00bbd125f1095d99e192569403d3cb5b = L.circleMarker(
+                [-37.561, 143.857],
+                {"bubblingMouseEvents": true, "color": "#666666", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#666666", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(feature_group_154dca1810b9663af523c92d3083e131);
+        
+    
+            circle_marker_00bbd125f1095d99e192569403d3cb5b.bindTooltip(
+                `<div>
+                     Ballarat
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a2698345d1f15cdfba914828d0ea551a = L.circleMarker(
+                [-38.149, 144.361],
+                {"bubblingMouseEvents": true, "color": "#666666", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#666666", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(feature_group_154dca1810b9663af523c92d3083e131);
+        
+    
+            circle_marker_a2698345d1f15cdfba914828d0ea551a.bindTooltip(
+                `<div>
+                     Geelong
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d3250af790f32e5f44427472011ccaf9 = L.circleMarker(
+                [-38.382, 142.484],
+                {"bubblingMouseEvents": true, "color": "#666666", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#666666", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(feature_group_154dca1810b9663af523c92d3083e131);
+        
+    
+            circle_marker_d3250af790f32e5f44427472011ccaf9.bindTooltip(
+                `<div>
+                     Warrnambool
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_87864b1e3bcc6aaaca196ab49f027d1a = L.circleMarker(
+                [-36.122, 146.888],
+                {"bubblingMouseEvents": true, "color": "#666666", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#666666", "fillOpacity": 1.0, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(feature_group_154dca1810b9663af523c92d3083e131);
+        
+    
+            circle_marker_87864b1e3bcc6aaaca196ab49f027d1a.bindTooltip(
+                `<div>
+                     Wodonga
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var layer_control_d2b118ba2e4ae1634c52a1daab879789_layers = {
+                base_layers : {
+                    "Terrain (OpenTopoMap)" : tile_layer_1a80d0248d7326c9657ee066ba36aeed,
+                    "Street (OpenStreetMap)" : tile_layer_131094f8da1b6914d988cd40bb02e94a,
+                    "Satellite (Esri WorldImagery)" : tile_layer_3e5e7ecf13e32058a41b0f069f9fa329,
+                },
+                overlays :  {
+                    "Project towns - active throughout sample" : feature_group_0ee2975f29e4954bb823a24478b188ed,
+                    "Project towns - later entrants" : feature_group_a7101f537927d96217190a46a62ef88f,
+                    "Project towns - exited during sample" : feature_group_f701a05dee5b02db66879b840bff0ac0,
+                    "50 km eligibility radius" : feature_group_2a73016e997082252982c75ce9481df2,
+                    "Reference cities" : feature_group_154dca1810b9663af523c92d3083e131,
+                },
+            };
+            let layer_control_d2b118ba2e4ae1634c52a1daab879789 = L.control.layers(
+                layer_control_d2b118ba2e4ae1634c52a1daab879789_layers.base_layers,
+                layer_control_d2b118ba2e4ae1634c52a1daab879789_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_6ca6d441e2ef2b41952d8c596c7e4144);
+
+        
+</script>
+</html>
