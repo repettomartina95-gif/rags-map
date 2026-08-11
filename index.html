@@ -1,25 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
-    
-    <style>
-        .rwgps-town-label {
-            background: white;
-            border: 1px solid #333;
-            border-radius: 3px;
-            padding: 2px 7px;
-            font-family: serif;
-            font-weight: bold;
-            font-size: 12px;
-            color: #222;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.25);
-            white-space: nowrap;
-        }
-        .rwgps-town-label::before { display: none; }
-    </style>
-    
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -30,39 +12,109 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
-    
-            <meta name="viewport" content="width=device-width,
-                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-            <style>
-                #map_6ca6d441e2ef2b41952d8c596c7e4144 {
-                    position: relative;
-                    width: 100.0%;
-                    height: 100.0%;
-                    left: 0.0%;
-                    top: 0.0%;
-                }
-                .leaflet-container { font-size: 1rem; }
-            </style>
 
-            <style>html, body {
-                width: 100%;
-                height: 100%;
-                margin: 0;
-                padding: 0;
-            }
-            </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
+        #map_rwgps { position: relative; width: 100%; height: 100%; left: 0; top: 0; }
+        .leaflet-container { font-size: 1rem; }
+        html, body { width: 100%; height: 100%; margin: 0; padding: 0; }
+    </style>
+    <script>
+        L_NO_TOUCH = false;
+        L_DISABLE_3D = false;
+    </script>
+</head>
+<body>
+    <div class="folium-map" id="map_rwgps"></div>
 
-            <style>#map {
-                position:absolute;
-                top:0;
-                bottom:0;
-                right:0;
-                left:0;
-                }
-            </style>
+<script>
+    var map_rwgps = L.map("map_rwgps", {
+        center: [-36.2287, 142.8927],
+        crs: L.CRS.EPSG3857,
+        zoom: 6,
+        zoomControl: true,
+        preferCanvas: false,
+    });
+    L.control.scale().addTo(map_rwgps);
 
-            <script>
-                L_NO_TOUCH = false;
+    // ---- Basemap layers ----
+    var tile_terrain = L.tileLayer(
+        "https://tile.opentopomap.org/{z}/{x}/{y}.png",
+        {maxZoom: 17,
+         attribution: "Map: © OpenTopoMap (CC-BY-SA) | Data: © OpenStreetMap contributors (ODbL)"}
+    ).addTo(map_rwgps);
+
+    var tile_street = L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {maxZoom: 19,
+         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}
+    );
+
+    var tile_satellite = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        {maxZoom: 18,
+         attribution: "Imagery: Esri / Maxar / Earthstar Geographics"}
+    );
+
+    // ---- Anonymised town coordinates (10 currently-active RWGPS towns) ----
+    var TOWN_COORDS = [
+        [-34.585, 142.770],
+        [-35.067, 142.317],
+        [-35.510, 142.847],
+        [-35.733, 142.367],
+        [-35.683, 142.667],
+        [-36.275, 143.350],
+        [-36.617, 142.467],
+        [-37.000, 141.626],
+        [-37.250, 141.833],
+        [-38.567, 146.683]
+    ];
+
+    // ---- 50 km eligibility radii ----
+    var group_radii = L.featureGroup();
+    TOWN_COORDS.forEach(function(latlon) {
+        L.circle(latlon, {
+            color: "#1F4E73",
+            weight: 1.4,
+            opacity: 0.75,
+            fill: true,
+            fillColor: "#1F4E73",
+            fillOpacity: 0.10,
+            radius: 50000
+        }).addTo(group_radii);
+    });
+    group_radii.addTo(map_rwgps);
+
+    // ---- Town centre dots (anonymised, no labels or tooltips) ----
+    var group_centres = L.featureGroup();
+    TOWN_COORDS.forEach(function(latlon) {
+        L.circleMarker(latlon, {
+            color: "white",
+            weight: 1.5,
+            fill: true,
+            fillColor: "#0D2C44",
+            fillOpacity: 1.0,
+            radius: 5
+        }).addTo(group_centres);
+    });
+    group_centres.addTo(map_rwgps);
+
+    // ---- Layer control ----
+    L.control.layers(
+        {
+            "Terrain (OpenTopoMap)": tile_terrain,
+            "Street (OpenStreetMap)": tile_street,
+            "Satellite (Esri WorldImagery)": tile_satellite
+        },
+        {
+            "50 km eligibility radii": group_radii,
+            "Town centres (anonymised)": group_centres
+        },
+        {position: "topright", collapsed: false, autoZIndex: true}
+    ).addTo(map_rwgps);
+</script>
+</body>
+</html>                L_NO_TOUCH = false;
                 L_DISABLE_3D = false;
             </script>
 
